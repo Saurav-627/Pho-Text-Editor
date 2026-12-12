@@ -318,12 +318,30 @@ export function estimateFontSize(text, bbox, fontFamily = 'Inter', fontWeight = 
 }
 
 /**
- * Computes exact baselineOffset so rendered text aligns pixel-for-pixel with inkBounds.minY.
+ * Computes the exact baseline Y coordinate (relative to bbox.top) from the original
+ * text's inkBounds and font metrics so replacement text stays locked on the exact same line.
  */
-export function computeBaselineOffset(text, fontFamily, fontSize, fontWeight, italic, bbox, inkBounds) {
-  if (!inkBounds || inkBounds.fgCount < 2 || !bbox) return 0;
-  // Offset from bbox.top to the top-most ink pixel
-  return Math.round((inkBounds.minY - bbox.top) * 2) / 2;
+export function computeAnchorBaselineY(text, fontFamily, fontSize, fontWeight, italic, bbox, inkBounds) {
+  if (!inkBounds || inkBounds.fgCount < 2 || !bbox) return null;
+  const ctx = getMeasureCtx();
+  const sampleText = (text || '').trim() || 'Hg';
+  if (!ctx) return (inkBounds.minY - bbox.top) + fontSize * 0.78;
+
+  ctx.font = buildFontSpec(fontFamily, fontSize, fontWeight, italic);
+  const m = ctx.measureText(sampleText);
+  const origAscent = typeof m.actualBoundingBoxAscent === 'number' ? m.actualBoundingBoxAscent : fontSize * 0.78;
+  const origDescent = typeof m.actualBoundingBoxDescent === 'number' ? m.actualBoundingBoxDescent : fontSize * 0.18;
+
+  const fromTop = (inkBounds.minY - bbox.top) + origAscent;
+  const fromBot = (inkBounds.maxY + 1 - bbox.top) - origDescent;
+  return Math.round(((fromTop + fromBot) / 2) * 2) / 2;
+}
+
+/**
+ * Legacy helper kept for compatibility (returns 0 so the user's baseline slider starts centered).
+ */
+export function computeBaselineOffset() {
+  return 0;
 }
 
 /**

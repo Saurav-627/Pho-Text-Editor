@@ -3,7 +3,7 @@
 A full-stack Progressive Web App reverse-engineered from [PhoText](https://photext.com/) using the [REA (morluto/rea)](https://github.com/morluto/rea) methodology.
 
 ## Features
-- **Upload & Scan**: Drag & drop or upload photos, screenshots, and PDFs (with locally bundled `pdf.js` worker).
+- **Upload & Scan**: Drag & drop or upload photos and screenshots (PNG, JPG, JPEG, WebP).
 - **Deep OCR Detection**: Powered by RapidOCR (ONNX Runtime) with high-res small-text detection (`det_limit_side_len=1920`), adaptive word grouping, and automatic edge contrast tightening.
 - **Auto Typography Matching**:
   - Auto-samples foreground text color from core glyph pixels against the local background halo.

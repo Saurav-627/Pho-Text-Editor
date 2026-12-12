@@ -19,6 +19,7 @@ import {
   estimateItalic,
   estimateFontFamily,
   refineFontWeightByIoU,
+  computeAnchorBaselineY,
   computeBaselineOffset,
   estimateAutoRealism,
   createSeamlessClientPatch,
@@ -284,6 +285,7 @@ export default function App() {
     let color = '#111827';
     let fontWeight = 400;
     let italic = false;
+    let anchorBaselineY = null;
     let baselineOffset = 0;
     let blurSoftnessEffect = 0;
     let noiseGrainEffect = 0;
@@ -302,6 +304,7 @@ export default function App() {
           fontWeight = refineFontWeightByIoU(item.text, item.bbox, imgData, fontFamily, fontSize, italic, fontWeight);
           // Re-align fontSize after weight refinement
           fontSize = estimateFontSize(item.text, item.bbox, fontFamily, fontWeight, italic, imgData);
+          anchorBaselineY = computeAnchorBaselineY(item.text, fontFamily, fontSize, fontWeight, italic, item.bbox, inkBounds);
           baselineOffset = computeBaselineOffset(item.text, fontFamily, fontSize, fontWeight, italic, item.bbox, inkBounds);
           color = extractTextColor(item.bbox, imgData);
           const realism = estimateAutoRealism(item.bbox, imgData);
@@ -337,6 +340,7 @@ export default function App() {
         letterSpacing: 0,
         lineHeight: 105,
         opacity: 100,
+        anchorBaselineY,
         baselineOffset,
         inkSpreadEffect: 0,
         noiseGrainEffect,
@@ -646,6 +650,7 @@ export default function App() {
         letterSpacing: style.letterSpacing || 0,
         lineHeight: style.lineHeight || 105,
         opacity: style.opacity !== undefined ? style.opacity : 100,
+        anchorBaselineY: style.anchorBaselineY,
         baselineOffset: style.baselineOffset || 0,
         inkSpreadEffect: style.inkSpreadEffect || 0,
         noiseGrainEffect: style.noiseGrainEffect || 0,

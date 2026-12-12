@@ -203,6 +203,7 @@ export function renderRealisticTextCanvas(options) {
     letterSpacing = 0,
     lineHeight = 105,
     opacity = 100,
+    anchorBaselineY = null,
     baselineOffset = 0,
     inkSpreadEffect = 0,
     opacityJitterEffect = 0,
@@ -252,8 +253,9 @@ export function renderRealisticTextCanvas(options) {
     });
   }
 
+  const baseAscent = (anchorBaselineY !== null && anchorBaselineY !== undefined) ? anchorBaselineY : firstLineAscent;
   const effectiveWidth = Math.max(width, maxLineWidth);
-  const neededTextHeight = firstLineAscent + Math.max(0, lines.length - 1) * lineH + lastLineDescent + Math.max(0, baselineOffset);
+  const neededTextHeight = baseAscent + Math.max(0, lines.length - 1) * lineH + lastLineDescent + Math.max(0, baselineOffset);
   const effectiveHeight = Math.max(height, Math.ceil(neededTextHeight));
 
   const canvas = document.createElement('canvas');
@@ -279,7 +281,7 @@ export function renderRealisticTextCanvas(options) {
   ctx.textBaseline = 'alphabetic';
   ctx.textRendering = 'geometricPrecision';
 
-  const startY = pad + firstLineAscent + baselineOffset;
+  const startY = pad + baseAscent + baselineOffset;
 
   // Draw lines with ink spread
   lines.forEach((line, idx) => {

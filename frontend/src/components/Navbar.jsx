@@ -97,16 +97,16 @@ export default function Navbar({
             className="btn btn-primary rainbow-btn"
             onClick={() => fileInputRef.current?.click()}
             disabled={isProcessing}
-            title="Upload photo, screenshot, or PDF"
+            title="Upload photo or screenshot"
           >
             <Upload size={17} />
-            <span>Upload Image / PDF</span>
+            <span>Upload Image</span>
           </button>
           <input 
             type="file" 
             ref={fileInputRef} 
             onChange={handleFileChange} 
-            accept="image/png,image/jpeg,image/webp,image/jpg,application/pdf"
+            accept="image/png,image/jpeg,image/webp,image/jpg"
             style={{ display: 'none' }} 
           />
 

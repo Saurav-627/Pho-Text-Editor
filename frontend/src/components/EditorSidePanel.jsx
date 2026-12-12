@@ -58,7 +58,7 @@ export default function EditorSidePanel({
             <Layers size={32} />
           </div>
           <h3>Document Studio</h3>
-          <p>Upload a photo, screenshot, or PDF document to scan text regions and edit typography in-place.</p>
+          <p>Upload a photo or screenshot to scan text regions and edit typography in-place.</p>
         </div>
       </aside>
     );

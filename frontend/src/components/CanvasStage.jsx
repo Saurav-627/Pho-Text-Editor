@@ -31,6 +31,7 @@ export default function CanvasStage({
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState(false);
   const panStartRef = useRef({ x: 0, y: 0 });
+  const panMovedRef = useRef(false);
   const [containerSize, setContainerSize] = useState({ width: 900, height: 650 });
 
   // Layer dragging state
@@ -102,9 +103,21 @@ export default function CanvasStage({
 
   // Pan / Drag Handling
   const handleMouseDown = (e) => {
-    if (e.button === 1 || e.altKey || (e.button === 0 && e.target === containerRef.current)) {
+    panMovedRef.current = false;
+    if (
+      e.button === 1 ||
+      e.altKey ||
+      (e.button === 0 && (e.target === containerRef.current || e.target.classList?.contains('canvas-frame')))
+    ) {
       setIsPanning(true);
       panStartRef.current = { x: e.clientX - panOffset.x, y: e.clientY - panOffset.y };
+    }
+  };
+
+  const handleStageClick = (e) => {
+    if (panMovedRef.current) return;
+    if (selectedId && currentDoc) {
+      onSelectWord(null);
     }
   };
 
@@ -128,9 +141,14 @@ export default function CanvasStage({
 
     // 2. Viewport Panning
     if (isPanning) {
+      const nextX = e.clientX - panStartRef.current.x;
+      const nextY = e.clientY - panStartRef.current.y;
+      if (Math.hypot(nextX - panOffset.x, nextY - panOffset.y) > 4) {
+        panMovedRef.current = true;
+      }
       setPanOffset({
-        x: e.clientX - panStartRef.current.x,
-        y: e.clientY - panStartRef.current.y
+        x: nextX,
+        y: nextY
       });
     }
   };
@@ -158,6 +176,7 @@ export default function CanvasStage({
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
+      onClick={handleStageClick}
       onWheel={handleWheel}
       style={{
         position: 'relative',
@@ -186,7 +205,7 @@ export default function CanvasStage({
               disabled={isProcessing}
             >
               <Upload size={17} />
-              <span>Upload Photo / PDF</span>
+              <span>Upload Image</span>
             </button>
             <button 
               type="button" 
@@ -199,7 +218,7 @@ export default function CanvasStage({
             </button>
           </div>
           <div className="empty-formats">
-            <span>Supports PNG, JPG, JPEG, WebP, and multi-page PDFs</span>
+            <span>Supports PNG, JPG, JPEG, and WebP images</span>
           </div>
         </div>
       ) : (
@@ -366,6 +385,7 @@ function EditableTextLayer({ layer, scale, isSelected, isDragging, onSelect, onS
     letterSpacing: style.letterSpacing || 0,
     lineHeight: style.lineHeight || 105,
     opacity: style.opacity !== undefined ? style.opacity : 100,
+    anchorBaselineY: style.anchorBaselineY,
     baselineOffset: style.baselineOffset || 0,
     inkSpreadEffect: style.inkSpreadEffect || 0,
     opacityJitterEffect: style.opacityJitterEffect || 0,
